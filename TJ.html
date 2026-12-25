@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Grove</title>
+<meta name="claude:search" content="Lantern Grove is a landing page for an imaginary night garden. Click the sky to release glowing lanterns, and browse three garden paths. It has a twilight design with stars and soft gold light.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<style>
+  :root { --night:#0d1030; --plum:#3b2458; --gold:#ffc46b; --cream:#fff3df; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--night); color:var(--cream); font:300 17px/1.7 Jost,sans-serif; }
+  h1,h2,h3 { font-family:'Cormorant Garamond',serif; font-weight:500; line-height:1.1; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .hero { position:relative; min-height:100vh; overflow:hidden; display:grid; place-content:center; text-align:center; padding:24px;
+          background:linear-gradient(var(--night) 0%, var(--plum) 65%, #b4587a 100%); cursor:pointer; }
+  #sky { position:absolute; inset:0; width:100%; height:100%; }
+  .hills { position:absolute; bottom:0; left:0; width:100%; height:28vh; }
+  .hero-text { position:relative; pointer-events:none; }
+  .hero h1 { font-size:clamp(3.2rem,11vw,8rem); text-shadow:0 0 40px rgba(255,196,107,.45); }
+  .hero em { color:var(--gold); }
+  .btn { pointer-events:auto; display:inline-block; margin-top:28px; padding:13px 32px; border-radius:40px; background:var(--gold); color:var(--night); font-weight:500; text-decoration:none; transition:.3s; }
+  .btn:hover { box-shadow:0 0 32px var(--gold); transform:translateY(-3px); }
+  .hint { margin-top:18px; font-size:.85rem; opacity:.75; }
+</style>
+<header class="hero" id="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <svg class="hills" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 130 Q250 20 520 140 T1200 90 V250 H0Z" fill="#2a1b47"/>
+    <path d="M0 200 Q300 110 650 195 T1200 170 V250 H0Z" fill="#0d1030"/>
+  </svg>
+  <div class="hero-text">
+    <h1>Lantern <em>Grove</em></h1>
+    <p>An imaginary garden that only opens after dusk.</p>
+    <a class="btn" href="#paths">Wander in</a>
+    <p class="hint">Tap the sky to release a lantern</p>
+  </div>
+</header>
+
+<style>
+  section { max-width:1000px; margin:auto; padding:90px 24px; text-align:center; }
+  section h2 { font-size:clamp(2.2rem,6vw,3.4rem); margin-bottom:40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:24px; }
+  .card { padding:40px 28px; border-radius:200px 200px 24px 24px; background:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.02)); border:1px solid rgba(255,196,107,.25); transition:.4s; }
+  .card:hover { transform:translateY(-10px); border-color:var(--gold); box-shadow:0 18px 50px rgba(255,196,107,.18); }
+  .orb { width:74px; height:74px; margin:10px auto 24px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff,var(--c) 45%,transparent 72%); animation:glow 3s ease-in-out infinite alternate; }
+  @keyframes glow { to { transform:scale(1.18); filter:brightness(1.25); } }
+  .card h3 { font-size:1.8rem; margin-bottom:10px; }
+</style>
+<section id="paths">
+  <h2>Choose your path</h2>
+  <div class="grid">
+    <article class="card"><div class="orb" style="--c:#ffc46b"></div><h3>Ember Walk</h3><p>A winding trail of paper lamps and warm cinnamon air.</p></article>
+    <article class="card"><div class="orb" style="--c:#7fe0d4"></div><h3>Moon Pond</h3><p>Still water, silver lilies and frogs with excellent timing.</p></article>
+    <article class="card"><div class="orb" style="--c:#f08bb4"></div><h3>Petal Hollow</h3><p>Night blossoms that open slowly while you sit and watch.</p></article>
+  </div>
+</section>
+
+<style>
+  footer { text-align:center; padding:40px 24px 60px; border-top:1px solid rgba(255,255,255,.1); opacity:.7; font-size:.9rem; }
+</style>
+<footer>Lantern Grove is a made-up place. Stay as long as you like.</footer>
+
+<script>
+const hero = document.getElementById('hero'), cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, stars = [], lanterns = [];
+
+function lantern(x, y) {
+  return { x, y, s: 8 + Math.random() * 12, v: .25 + Math.random() * .5, p: Math.random() * 6 };
+}
+function resize() {
+  W = cv.width = hero.clientWidth;
+  H = cv.height = hero.clientHeight;
+  stars = Array.from({ length: 140 }, () => ({ x: Math.random() * W, y: Math.random() * H * .7, r: Math.random() * 1.4, p: Math.random() * 6 }));
+  lanterns = Array.from({ length: 12 }, () => lantern(Math.random() * W, Math.random() * H));
+  if (still) draw(0);
+}
+function draw(t) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.shadowBlur = 0;
+  for (const s of stars) {
+    ctx.fillStyle = `rgba(255,243,223,${.45 + .45 * Math.sin(t / 700 + s.p)})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+  }
+  ctx.shadowColor = '#ffb04d'; ctx.shadowBlur = 25;
+  for (const l of lanterns) {
+    if (!still) l.y -= l.v;
+    if (l.y < -40) { l.y = H + 40; l.x = Math.random() * W; }
+    const x = l.x + Math.sin(t / 1200 + l.p) * 12;
+    ctx.fillStyle = '#ffc46b';
+    ctx.beginPath(); ctx.roundRect(x - l.s / 2, l.y, l.s, l.s * 1.4, l.s * .35); ctx.fill();
+  }
+  if (!still) requestAnimationFrame(draw);
+}
+hero.addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const r = cv.getBoundingClientRect();
+  lanterns.push(lantern(e.clientX - r.left, e.clientY - r.top));
+  if (lanterns.length > 80) lanterns.shift();
+  if (still) draw(0);
+});
+addEventListener('resize', resize);
+resize();
+if (!still) requestAnimationFrame(draw);
+</script>
+</body>
+</html>
